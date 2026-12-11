@@ -67,4 +67,31 @@ describe("registration", () => {
       count: 1,
     });
   });
+
+  it("authenticates registered users and rejects incorrect credentials", async () => {
+    const app = createApp(database, "test-only-signing-secret");
+    const account = {
+      name: "Riley Example",
+      email: "riley@example.com",
+      password: "A secure password 123!",
+    };
+
+    await request(app).post("/api/auth/register").send(account).expect(201);
+    const login = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "RILEY@example.com", password: account.password });
+    const rejected = await request(app)
+      .post("/api/auth/login")
+      .send({ email: account.email, password: "incorrect password" });
+
+    expect(login.status).toBe(200);
+    expect(login.body.user).toMatchObject({
+      name: account.name,
+      email: account.email,
+      role: "user",
+    });
+    expect(login.body.token).toEqual(expect.any(String));
+    expect(rejected.status).toBe(401);
+    expect(rejected.body.error).toMatch(/invalid email or password/i);
+  });
 });

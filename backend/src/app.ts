@@ -77,6 +77,23 @@ export function createApp(database: Database.Database, jwtSecret: string): Expre
     }
   });
 
+  app.post("/api/auth/login", async (req: Request, res: Response) => {
+    const body: unknown = req.body;
+    const email =
+      isRecord(body) && typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = isRecord(body) && typeof body.password === "string" ? body.password : "";
+    const user = database
+      .prepare("SELECT id, name, email, password_hash, role FROM users WHERE email = ?")
+      .get(email) as UserRow | undefined;
+
+    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+      return res.status(401).json({ error: "Invalid email or password." });
+    }
+
+    const token = jwt.sign({ sub: String(user.id) }, jwtSecret, { expiresIn: "12h" });
+    return res.status(200).json({ user: publicUser(user), token });
+  });
+
   const errors: ErrorRequestHandler = (error, _req, res, _next) => {
     if (error instanceof SyntaxError && "body" in error) {
       return res.status(400).json({ error: "Malformed JSON request body." });
