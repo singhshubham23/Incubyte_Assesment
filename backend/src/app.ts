@@ -7,6 +7,7 @@ import express, {
 } from "express";
 import jwt from "jsonwebtoken";
 import type Database from "better-sqlite3";
+import { createEventRouter } from "./events.js";
 
 type UserRow = {
   id: number;
@@ -93,6 +94,8 @@ export function createApp(database: Database.Database, jwtSecret: string): Expre
     const token = jwt.sign({ sub: String(user.id) }, jwtSecret, { expiresIn: "12h" });
     return res.status(200).json({ user: publicUser(user), token });
   });
+
+  app.use("/api/events", createEventRouter(database, jwtSecret));
 
   const errors: ErrorRequestHandler = (error, _req, res, _next) => {
     if (error instanceof SyntaxError && "body" in error) {
