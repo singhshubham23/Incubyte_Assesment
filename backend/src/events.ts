@@ -102,6 +102,27 @@ function eventId(value: unknown): number | undefined {
   return Number.isSafeInteger(id) && id > 0 ? id : undefined;
 }
 
+function queryString(value: unknown): string | undefined | null {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string") return null;
+  return value.trim();
+}
+
+function queryDate(value: unknown): string | undefined | null {
+  const text = queryString(value);
+  if (text === undefined || text === null) return text;
+  const parsed = Date.parse(text);
+  return Number.isFinite(parsed) ? new Date(parsed).toISOString() : null;
+}
+
+function queryPrice(value: unknown): number | undefined | null {
+  const text = queryString(value);
+  if (text === undefined || text === null) return text;
+  if (!text) return null;
+  const price = Number(text);
+  return Number.isFinite(price) && price >= 0 ? price : null;
+}
+
 function isUniqueConstraint(error: unknown): boolean {
   return (
     typeof error === "object" &&
@@ -117,6 +138,68 @@ export function createEventRouter(
 ): Router {
   const router = Router();
   router.use(requireAuth(database, jwtSecret));
+
+  router.get("/search", (req: Request, res: Response) => {
+    const name = queryString(req.query.name);
+    const venue = queryString(req.query.venue);
+    const category = queryString(req.query.category);
+    const from = queryDate(req.query.from);
+    const to = queryDate(req.query.to);
+    const minPrice = queryPrice(req.query.minPrice);
+    const maxPrice = queryPrice(req.query.maxPrice);
+    if (
+      name === null ||
+      venue === null ||
+      category === null ||
+      from === null ||
+      to === null ||
+      minPrice === null ||
+      maxPrice === null ||
+      (from !== undefined && to !== undefined && from > to) ||
+      (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice)
+    ) {
+      return res.status(400).json({ error: "One or more search filters are invalid." });
+    }
+
+    const conditions = ["starts_at > ?"];
+    const values: (string | number)[] = [new Date().toISOString()];
+    const addLikeFilter = (column: string, value: string | undefined) => {
+      if (value) {
+        conditions.push(`${column} LIKE ? COLLATE NOCASE`);
+        values.push(`%${value}%`);
+      }
+    };
+    addLikeFilter("name", name);
+    addLikeFilter("venue", venue);
+    addLikeFilter("category", category);
+    if (from) {
+      conditions.push("starts_at >= ?");
+      values.push(from);
+    }
+    if (to) {
+      conditions.push("starts_at <= ?");
+      values.push(to);
+    }
+    if (minPrice !== undefined) {
+      conditions.push("ticket_price >= ?");
+      values.push(minPrice);
+    }
+    if (maxPrice !== undefined) {
+      conditions.push("ticket_price <= ?");
+      values.push(maxPrice);
+    }
+    const rows = database
+      .prepare(`SELECT * FROM events WHERE ${conditions.join(" AND ")} ORDER BY starts_at ASC`)
+      .all(...values) as EventRow[];
+    return res.status(200).json({ events: rows.map(eventDto) });
+  });
+
+  router.get("/", (_req: Request, res: Response) => {
+    const rows = database
+      .prepare("SELECT * FROM events WHERE starts_at > ? ORDER BY starts_at ASC")
+      .all(new Date().toISOString()) as EventRow[];
+    return res.status(200).json({ events: rows.map(eventDto) });
+  });
 
   const admin = [requireAdmin];
   router.post("/", ...admin, (req: Request, res: Response) => {

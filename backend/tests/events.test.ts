@@ -135,4 +135,80 @@ describe("admin event operations", () => {
       .set("Authorization", `Bearer ${userToken}`)
       .expect(403);
   });
+
+  it("lists only upcoming events in start-time order and requires a token", async () => {
+    const now = Date.now();
+    await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send(eventInput({ eventCode: "LATER", name: "Later Show", startsAt: new Date(now + 20_000).toISOString() }))
+      .expect(201);
+    await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send(eventInput({ eventCode: "SOONER", name: "Sooner Show", startsAt: new Date(now + 10_000).toISOString() }))
+      .expect(201);
+    await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send(eventInput({ eventCode: "PAST", name: "Past Show", startsAt: new Date(now - 10_000).toISOString() }))
+      .expect(201);
+
+    await request(app).get("/api/events").expect(401);
+    const response = await request(app)
+      .get("/api/events")
+      .set("Authorization", `Bearer ${userToken}`)
+      .expect(200);
+
+    expect(response.body.events.map((event: { name: string }) => event.name)).toEqual([
+      "Sooner Show",
+      "Later Show",
+    ]);
+  });
+
+  it("searches upcoming events by name, venue, category, date range, and price range", async () => {
+    const firstStart = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000);
+    const matching = eventInput({
+      eventCode: "SEARCH-001",
+      name: "Jazz Under Stars",
+      venue: "Riverside Hall",
+      category: "concert",
+      startsAt: firstStart.toISOString(),
+      ticketPrice: 55,
+    });
+    const excluded = eventInput({
+      eventCode: "SEARCH-002",
+      name: "Tech Summit",
+      venue: "City Convention Center",
+      category: "conference",
+      startsAt: new Date(firstStart.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+      ticketPrice: 160,
+    });
+    await request(app).post("/api/events").set("Authorization", `Bearer ${adminToken}`).send(matching).expect(201);
+    await request(app).post("/api/events").set("Authorization", `Bearer ${adminToken}`).send(excluded).expect(201);
+
+    const criteria = [
+      { name: "jazz" },
+      { venue: "Riverside" },
+      { category: "concert" },
+      { from: new Date(firstStart.getTime() - 1000).toISOString(), to: new Date(firstStart.getTime() + 1000).toISOString() },
+      { minPrice: 50, maxPrice: 60 },
+    ];
+    for (const query of criteria) {
+      const response = await request(app)
+        .get("/api/events/search")
+        .set("Authorization", `Bearer ${userToken}`)
+        .query(query)
+        .expect(200);
+      expect(response.body.events.map((event: { eventCode: string }) => event.eventCode)).toEqual([
+        "SEARCH-001",
+      ]);
+    }
+
+    await request(app)
+      .get("/api/events/search")
+      .set("Authorization", `Bearer ${userToken}`)
+      .query({ minPrice: 80, maxPrice: 40 })
+      .expect(400);
+  });
 });
