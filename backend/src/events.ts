@@ -108,9 +108,15 @@ function queryString(value: unknown): string | undefined | null {
   return value.trim();
 }
 
-function queryDate(value: unknown): string | undefined | null {
+function queryDate(value: unknown, includeEndOfDay = false): string | undefined | null {
   const text = queryString(value);
   if (text === undefined || text === null) return text;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    const startOfDay = new Date(`${text}T00:00:00.000Z`);
+    if (startOfDay.toISOString().slice(0, 10) !== text) return null;
+    if (includeEndOfDay) startOfDay.setUTCHours(23, 59, 59, 999);
+    return startOfDay.toISOString();
+  }
   const parsed = Date.parse(text);
   return Number.isFinite(parsed) ? new Date(parsed).toISOString() : null;
 }
@@ -144,7 +150,7 @@ export function createEventRouter(
     const venue = queryString(req.query.venue);
     const category = queryString(req.query.category);
     const from = queryDate(req.query.from);
-    const to = queryDate(req.query.to);
+    const to = queryDate(req.query.to, true);
     const minPrice = queryPrice(req.query.minPrice);
     const maxPrice = queryPrice(req.query.maxPrice);
     if (

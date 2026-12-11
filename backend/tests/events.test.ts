@@ -192,6 +192,7 @@ describe("admin event operations", () => {
       { venue: "Riverside" },
       { category: "concert" },
       { from: new Date(firstStart.getTime() - 1000).toISOString(), to: new Date(firstStart.getTime() + 1000).toISOString() },
+      { from: firstStart.toISOString().slice(0, 10), to: firstStart.toISOString().slice(0, 10) },
       { minPrice: 50, maxPrice: 60 },
     ];
     for (const query of criteria) {
