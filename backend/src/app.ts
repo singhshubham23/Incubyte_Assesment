@@ -8,6 +8,7 @@ import express, {
 import jwt from "jsonwebtoken";
 import type Database from "better-sqlite3";
 import { createEventRouter } from "./events.js";
+import { createBookingRouter } from "./bookings.js";
 
 type UserRow = {
   id: number;
@@ -96,6 +97,7 @@ export function createApp(database: Database.Database, jwtSecret: string): Expre
   });
 
   app.use("/api/events", createEventRouter(database, jwtSecret));
+  app.use("/api", createBookingRouter(database, jwtSecret));
 
   const errors: ErrorRequestHandler = (error, _req, res, _next) => {
     if (error instanceof SyntaxError && "body" in error) {
