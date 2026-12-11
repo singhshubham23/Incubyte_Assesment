@@ -104,6 +104,28 @@ describe("admin event operations", () => {
     expect(duplicateUpdate.body.error).toMatch(/event code.*already/i);
   });
 
+  it("refuses to delete an event with confirmed bookings", async () => {
+    const event = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send(eventInput())
+      .expect(201);
+    await request(app)
+      .post(`/api/events/${event.body.event.id}/book`)
+      .set("Authorization", `Bearer ${userToken}`)
+      .send({ tickets: 1 })
+      .expect(201);
+
+    const response = await request(app)
+      .delete(`/api/events/${event.body.event.id}`)
+      .set("Authorization", `Bearer ${adminToken}`);
+
+    expect(response.status).toBe(409);
+    expect(response.body.error).toMatch(/confirmed bookings/i);
+    expect(database.prepare("SELECT COUNT(*) AS count FROM events").get()).toEqual({ count: 1 });
+    expect(database.prepare("SELECT COUNT(*) AS count FROM bookings").get()).toEqual({ count: 1 });
+  });
+
   it("restricts management operations to admins and validates added seats", async () => {
     const create = (token?: string) => {
       const call = request(app).post("/api/events").send(eventInput());

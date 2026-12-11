@@ -284,6 +284,12 @@ export function createEventRouter(
   router.delete("/:id", ...admin, (req: Request, res: Response) => {
     const id = eventId(req.params.id);
     if (!id) return res.status(400).json({ error: "Event id must be a positive integer." });
+    const confirmedBooking = database
+      .prepare("SELECT 1 FROM bookings WHERE event_id = ? AND status = 'confirmed' LIMIT 1")
+      .get(id);
+    if (confirmedBooking) {
+      return res.status(409).json({ error: "Event cannot be deleted while it has confirmed bookings." });
+    }
     const result = database.prepare("DELETE FROM events WHERE id = ?").run(id);
     if (result.changes === 0) return res.status(404).json({ error: "Event was not found." });
     return res.status(204).end();
