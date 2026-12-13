@@ -1,0 +1,378 @@
+INCUBYTE EVENT TICKET BOOKING ASSESSMENT
+PROMPTS AND OBSERVED RESULTS
+
+Purpose
+-------
+This is a curated record of prompt text available from the assessment work.
+It is not a complete Copilot conversation export. Where an exact assistant
+response was not retained, this file says so and distinguishes repository
+evidence from a verbatim response.
+
+
+PROMPT 1 — PDF CHECKLIST, PROJECT SETUP, TDD AND SUBMISSION
+Source: retained user turn from the project session.
+
+1. **Turn the PDF into a checklist.** Break it into backend setup, authentication, event operations, booking rules, frontend workflows, documentation, and submission requirements.
+2. **Set up the project and commit the tooling.** Add only the requested stack and scripts; keep secrets, generated databases, and dependencies out of Git.
+3. **Implement one behavior at a time with TDD:** write a focused failing test, run it and confirm the failure, implement the minimum, rerun the test, then commit. Repeat for each feature.
+4. **Build in small vertical slices.** For example: registration/login, event listing/search, admin event management, booking/cancellation, then the frontend flows. Test the business rules explicitly.
+5. **Keep honest evidence as you go.** Save the actual AI conversations from each tool, record real test/build results, and capture screenshots from the running app. Don’t recreate exports later or claim tests were written first unless the commits show it.
+6. **Finish with a clean verification and submission check.** Run the required tests and build, review the Git history and README, then push the repository or create a verified bundle.
+Your existing project can help you understand (https://github.com/singhshubham23/Incubyte_Assesment [output.pdf](file:///d%3A/shubh/Downloads/output.pdf) [event-ticket-booking.zip](file:///d%3A/CODING/React%20Js/event-ticket-booking/event-ticket-booking.zip) )
+take reference from zip
+
+How it worked / available result:
+- The matching assistant response was not retained in the available session history.
+- Repository/session evidence shows the project was built in small feature slices with backend/frontend tests, setup scripts, documentation, and submission evidence.
+- The final test report records 14 backend tests and 11 frontend tests passing, and both production builds passing.
+- Git history and documentation note that some test and implementation changes share commits; strict test-first ordering is not claimed for every behavior.
+- The supplied ZIP was used as a technology-stack reference only; the README records that application code was not copied.
+- These are observed project results, not a verbatim assistant reply to this prompt.
+
+
+PROMPT 2 — FULL PROJECT AUDIT FOR THE EVENT TICKET BOOKING ASSESSMENT
+Source: attached “Pasted text #1.txt”, supplied with the current request.
+The full prompt is preserved below.
+
+# ROLE: Senior Full-Stack Engineer, Code Auditor & Incubyte Assessment Mentor
+I am working on the Incubyte TDD Kata: Event Ticket Booking System assessment.
+
+Your responsibility is to thoroughly audit my EXISTING PROJECT, compare it against the official assessment requirements, identify everything completed, partially implemented, missing, broken, or incorrectly implemented, and help me finish the project to a submission-ready professional standard.
+
+IMPORTANT: Do not immediately start rewriting my application. First understand the existing codebase and prepare a detailed audit.
+
+## PHASE 1: COMPLETE PROJECT AUDIT
+Scan the entire project recursively.
+
+Inspect:
+
+- All root-level files and folders.
+- Backend source code.
+- Frontend source code.
+- Database models and schemas.
+- API routes, controllers and services.
+- Authentication and authorization.
+- Middleware and validation.
+- Test files and test configuration.
+- Environment configuration.
+- Package dependencies.
+- Git status, branches and commit history.
+- README and documentation.
+- Screenshots and submission-related files.
+Do not ignore hidden configuration files or existing implementation.
+
+Create a detailed assessment checklist with these statuses:
+
+- COMPLETE
+- PARTIALLY COMPLETE
+- NOT IMPLEMENTED
+- IMPLEMENTED BUT NEEDS FIXING
+- NOT TESTED
+For every requirement, mention:
+
+1. Requirement name.
+2. Current implementation status.
+3. Relevant file path.
+4. What is missing or incorrect.
+5. What needs to be changed.
+6. Priority: Critical, High, Medium or Low.
+Do not mark something COMPLETE merely because a file exists. Inspect the actual implementation and verify its behavior.
+
+## PHASE 2: VERIFY ALL BACKEND REQUIREMENTS
+Check the following against the official assessment:
+
+### Authentication
+
+- User registration.
+- User login.
+- Password hashing.
+- JWT authentication.
+- Protected routes.
+- Admin and normal user roles.
+- Proper authorization checks.
+- Input validation and error handling.
+
+### Event APIs
+
+- POST /api/events
+- GET /api/events
+- GET /api/events/search
+- PUT /api/events/:id
+- DELETE /api/events/:id
+Verify:
+
+- Only admins can create, update and delete events.
+- Event codes are unique.
+- Duplicate event codes are rejected.
+- Events have all required fields.
+- Upcoming events are returned correctly.
+- Search supports name, venue, category, date range and price range.
+- Past events are not bookable.
+
+### Booking APIs
+
+- POST /api/events/:id/book
+- POST /api/events/:id/add-seats
+- GET /api/bookings/me
+- POST /api/bookings/:id/cancel
+Verify:
+
+- Users can book multiple tickets.
+- Ticket quantity must be a whole number of at least 1.
+- Booking cannot exceed available seats.
+- Available seats decrease correctly.
+- Every booking stores user, event, ticket quantity, total price, booking date and status.
+- Total price uses the ticket price at booking time.
+- Only the booking owner can cancel.
+- Cancellation is allowed only before the event starts.
+- Cancellation restores available seats.
+- A booking cannot be cancelled twice.
+- Admin-only operations are protected.
+- Concurrent booking requests cannot oversell tickets.
+Check database transactions or equivalent atomic operations wherever necessary.
+
+## PHASE 3: VERIFY FRONTEND REQUIREMENTS
+Inspect the React application.
+
+Verify:
+
+- Registration page.
+- Login page.
+- Upcoming events dashboard.
+- Event search and filtering.
+- Event details.
+- Ticket quantity selection.
+- Booking functionality.
+- Sold-out event handling.
+- Past event booking restrictions.
+- My Bookings page.
+- Booking cancellation.
+- Admin dashboard.
+- Add event form.
+- Update event form.
+- Delete event functionality.
+- Add seats functionality.
+- Loading states.
+- Error messages.
+- Empty states.
+- Responsive design.
+- API integration.
+- Authentication state management.
+Identify missing screens, components, functionality and UI improvements.
+
+## PHASE 4: TDD AND TESTING AUDIT
+This assessment specifically requires Test-Driven Development.
+
+Inspect:
+
+- Unit tests.
+- Integration tests.
+- API tests.
+- Authentication tests.
+- Booking business logic tests.
+- Event validation tests.
+- Cancellation tests.
+- Admin authorization tests.
+- Edge cases.
+- Frontend tests, where applicable.
+Identify untested business rules.
+
+Prioritize meaningful tests that demonstrate the Red-Green-Refactor process.
+
+Never claim TDD was followed retrospectively if the Git history does not demonstrate it.
+
+Run the existing test suite and report:
+
+- Total tests.
+- Passed tests.
+- Failed tests.
+- Skipped tests.
+- Coverage, if configured.
+Do not hide or silently modify failing tests just to get a green result.
+
+## PHASE 5: IDENTIFY ALL MISSING FILES AND FOLDERS
+Prepare a proposed final repository structure.
+
+Compare it against my current structure.
+
+For every missing file or folder, explain:
+
+- Exact file/folder name.
+- Exact location.
+- Why it is needed.
+- What content it should contain.
+- Whether it is mandatory or optional.
+Include documentation, tests, screenshots and prompts required for submission.
+
+Do not create unnecessary duplicate files or replace existing files without checking their purpose.
+
+## PHASE 6: IMPLEMENTATION PLAN
+After completing the audit, prepare a step-by-step implementation roadmap.
+
+Use this order:
+
+Step 1: Fix critical backend issues.
+Step 2: Complete authentication and authorization.
+Step 3: Complete event APIs.
+Step 4: Complete booking and cancellation logic.
+Step 5: Complete database validation and business rules.
+Step 6: Write missing backend tests using TDD.
+Step 7: Complete frontend functionality.
+Step 8: Improve UI, responsiveness and user experience.
+Step 9: Run complete backend and frontend tests.
+Step 10: Prepare README and screenshots.
+Step 11: Prepare AI usage documentation and prompts folder.
+Step 12: Verify Git history and final submission.
+Step 13: Perform a final assessment compliance audit.
+
+For each step:
+
+- Identify the files to modify.
+- Identify new files to create.
+- Explain the implementation.
+- Implement one logical task at a time.
+- Run relevant tests.
+- Report the result.
+- Move to the next step only after verification.
+
+## PHASE 7: REQUIRED SUBMISSION FILES
+Ensure the repository contains:
+
+1. README.md
+
+- Project overview.
+- Technology stack.
+- Features.
+- Backend setup instructions.
+- Frontend setup instructions.
+- Database configuration.
+- Environment variables.
+- API documentation.
+- How to run tests.
+- Screenshots of the working application.
+- Mandatory section titled "My AI Usage".
+- AI tools used.
+- How AI tools were used.
+- Personal reflection on AI-assisted development.
+2. prompts/
+
+- Complete AI chat histories for every tool/session used.
+- Original exported conversation files.
+- No summaries, edited transcripts or reconstructed histories.
+- Redact credentials and personal information where necessary.
+- If a tool cannot export history, save a complete copy of that conversation in a clearly named file.
+3. Test report
+
+- Test execution results.
+- Passed and failed test counts.
+- Coverage report, if available.
+- Commands used to run tests.
+4. screenshots/
+
+- Registration.
+- Login.
+- Events dashboard.
+- Search and filters.
+- Event booking.
+- My Bookings.
+- Booking cancellation.
+- Admin dashboard.
+- Event management.
+5. Backend and frontend source code.
+6. Database schema/models and migrations, as applicable.
+7. Environment example files such as .env.example, without real secrets.
+8. API documentation, if available.
+9. Proper .gitignore.
+10. Any additional configuration required to run the application.
+
+## PHASE 8: GIT AND AI CO-AUTHORSHIP
+Check Git history and ensure the project follows the assessment instructions.
+
+Important:
+
+- This must be a fresh repository created for this assessment.
+- Its first commit must be dated after receiving the assessment.
+- Use meaningful, incremental commits.
+- Never fabricate historical commits or timestamps.
+- For commits where AI assistance was used, follow the required AI co-author trailer format.
+- Use the actual AI tool name and appropriate co-author identity.
+- Do not claim manual work was AI-generated or vice versa.
+Example commit:
+
+feat: implement event booking API
+
+Implemented ticket booking with validation and seat availability checks.
+
+Co-authored-by: AI Tool Name [AI@users.noreply.github.com](mailto:AI@users.noreply.github.com)
+
+## PHASE 9: FINAL QUALITY CHECK
+Before declaring the project complete:
+
+- Install dependencies from a clean setup.
+- Verify environment configuration.
+- Start the backend.
+- Start the frontend.
+- Verify database connectivity.
+- Test all required APIs.
+- Test normal user permissions.
+- Test admin permissions.
+- Test booking and cancellation edge cases.
+- Run all automated tests.
+- Check frontend responsiveness.
+- Check browser console errors.
+- Check backend logs.
+- Verify README instructions.
+- Verify screenshots.
+- Verify prompts folder.
+- Verify AI co-authorship requirements.
+- Verify Git repository is clean and all intended changes are committed.
+
+## STRICT WORKING RULES
+
+1. First perform a complete audit. Do not immediately rewrite the project.
+2. Do not delete existing working code without justification.
+3. Do not replace my technology stack.
+4. Follow the existing project architecture where reasonable.
+5. Do not introduce unnecessary dependencies.
+6. Do not hardcode credentials or secrets.
+7. Do not use fake test results.
+8. Do not claim a feature works without testing it.
+9. Do not fabricate AI chat history.
+10. Do not fabricate Git history.
+11. Maintain clean, readable and maintainable code.
+12. Explain important changes in simple language so I can discuss them in the interview.
+13. Keep track of completed and remaining tasks.
+14. Ask for my permission before destructive operations or major architectural changes.
+
+## YOUR FIRST RESPONSE
+Do not implement anything yet.
+
+First return:
+
+A. Project architecture overview.
+
+B. Existing files and folders inventory.
+
+C. Complete assessment compliance checklist.
+
+D. Missing files and folders list.
+
+E. Bugs, incomplete features and security issues.
+
+F. Existing test results.
+
+G. Git history assessment.
+
+H. Prioritized implementation roadmap.
+
+I. Final submission folder structure.
+
+J. Overall readiness assessment.
+
+After presenting this audit, wait for my approval before beginning implementation.
+
+How it worked / available result:
+- No matching verbatim assistant response for this attached prompt was retained in the session history.
+- The repository now contains the application, checklist, test report, README, screenshots, and implementation history.
+- The exact current results and remaining submission gaps are recorded in prompts/prompt-history-and-outputs.md and the linked project documentation.
+- Do not treat this prompt log as the complete original conversation export required by the assessment.

@@ -64,6 +64,30 @@ Protected routes require `Authorization: Bearer <token>`. JSON errors use `{ "er
 
 Event creation accepts `eventCode`, `name`, `venue`, `category`, `startsAt` (ISO-8601), `ticketPrice` (INR) and `seatsAvailable`.
 
+### Request and response details
+
+All request bodies are JSON. Registration requires `name`, `email`, and `password`; passwords must be 8–72 characters. Login requires `email` and `password`. Both successful responses contain `{ "user": { "id", "name", "email", "role" }, "token": "..." }`; registration returns `201` and login returns `200`. The token is valid for 12 hours.
+
+Create an event with an ISO-8601 `startsAt` value and non-negative price and seat count:
+
+```json
+{
+  "eventCode": "GATHER-001",
+  "name": "Summer Concert",
+  "venue": "City Hall",
+  "category": "concert",
+  "startsAt": "2030-07-18T18:00:00.000Z",
+  "ticketPrice": 25,
+  "seatsAvailable": 180
+}
+```
+
+`PUT /api/events/:id` accepts one or more of `eventCode`, `name`, `venue`, `category`, `startsAt`, and `ticketPrice`; seat inventory is changed through the add-seats endpoint. Event list/search responses use `{ "events": [...] }`. Each event has `id`, `eventCode`, `name`, `venue`, `category`, `startsAt`, `ticketPrice`, and `seatsAvailable`.
+
+Search filters are optional and can be combined. Text filters match substrings without case sensitivity. `from` and `to` accept ISO-8601 timestamps or `YYYY-MM-DD` dates (date-only `to` includes that full UTC day); price bounds are inclusive. For example: `/api/events/search?category=concert&from=2030-07-01&to=2030-07-31&minPrice=10&maxPrice=50`.
+
+Booking requests require a positive whole-number `tickets` value and return `{ "booking": ... }` with `201`; cancellation takes no body and returns the updated booking with `200`. `GET /api/bookings/me` returns `{ "bookings": [...] }`. Validation errors return `400`, missing resources `404`, duplicate email/event codes `409`, unauthenticated requests `401`, and non-admin or non-owner requests `403`; error responses have the shape `{ "error": "..." }`.
+
 ## Booking rules
 
 - Event codes are unique, case-insensitively; duplicate create/update attempts return `409`.
@@ -76,23 +100,19 @@ Event creation accepts `eventCode`, `name`, `venue`, `category`, `startsAt` (ISO
 
 ## Tests and build
 
-Run the backend and frontend tests and produce the frontend production build:
+Run the backend and frontend tests and produce both production builds:
 
 ```powershell
-cd backend
 npm test
-cd ..\frontend
-npm test
-npx vite build
+npm run build
 ```
 
-Verified on 2026-12-11:
+Verified on 2026-12-13 from the repository root:
 
 | Command | Result |
 | --- | --- |
-| `cd backend && npm test` | 3 test files passed; 14 tests passed, 0 failed |
-| `cd frontend && npm test` | 5 test files passed; 11 tests passed, 0 failed |
-| `cd frontend && npx vite build` | Passed; Vite transformed 50 modules and produced the build |
+| `npm test` | Backend: 3 test files and 14 tests passed; frontend: 5 test files and 11 tests passed |
+| `npm run build` | Backend TypeScript build and frontend TypeScript/Vite production build passed; Vite transformed 50 modules |
 
 See [the test and runtime report](docs/test-report.md) for the detailed browser checks and evidence.
 
@@ -114,11 +134,13 @@ I used Copilot to translate the supplied PDF into a checklist, scaffold the stac
 
 I worked in small slices and ran focused failing tests before implementing most of the API and core UI behaviors. The test runs and implementation are not consistently separated into test-only and implementation-only commits, and the admin UI tests were added after its initial implementation. The Git history therefore does **not** prove strict test-first ordering for every behavior; I do not claim that it does. AI accelerated scaffolding and debugging, while the PDF, explicit business-rule assertions, build checks, and browser behavior remained the verification sources.
 
-The assessment also requires a complete, original conversation history under `prompts/`. This environment exposes only a bounded session-context view, not a complete export. No reconstructed transcript is included or represented as a genuine export. **Add the complete Copilot conversation export before submitting.**
+The assessment also requires a complete, original conversation history under `prompts/`. No complete native export was available. The files under [prompts/original-copilot-exports/](prompts/original-copilot-exports/) are clearly labeled local-history transcript captures, not native exports; see [the recovery report](prompts/recovery-report.md) for their scope and gaps. **Add the complete Copilot conversation export before submitting.**
+
+A curated record of the prompts and retained outputs is available in [prompts/prompt-history-and-outputs.md](prompts/prompt-history-and-outputs.md) and [prompts/event-ticket-booking-prompts.txt](prompts/event-ticket-booking-prompts.txt). These records are not a substitute for the original conversation export.
 
 ## Submission status
 
-The app and evidence are committed locally. A verified Git bundle can be created with:
+The application code and assessment documentation are in Git history. A verified Git bundle is optional and can be created with:
 
 ```powershell
 git bundle create gather-event-booking.bundle --all

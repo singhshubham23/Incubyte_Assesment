@@ -38,7 +38,7 @@
 - [ ] Save each tool's complete, original AI conversation exports in `prompts/`; do not recreate or summarize them.
 
 ## Submission requirements
-- [ ] Start with a fresh repository; candidate must confirm the first commit (2026-12-11 14:27:35 +0530) is after receiving the assessment.
+- [x] Start with a fresh repository; candidate confirms the first commit (2026-12-11 14:27:35 +0530) is after receiving the assessment.
 - [x] Use frequent, descriptive commits with AI co-author trailers.
 - [ ] Demonstrate strict test-first ordering for every behavior in the Git history; some slices have tests and implementation in the same commit, and admin UI tests followed its initial implementation.
 - [x] Run required tests and production builds; review the README and Git history.

@@ -2,14 +2,14 @@
 
 ## Automated tests
 
-Run on 2026-12-11 using the workspace's installed dependencies:
+Re-run on 2026-12-13 using the workspace's installed dependencies:
 
 | Command | Result |
 | --- | --- |
-| `cd backend && npm test` | 3 test files passed; 14 tests passed, 0 failed |
-| `cd frontend && npm test` | 5 test files passed; 11 tests passed, 0 failed |
-| `cd frontend && npx vite build` | Passed; Vite 6.4.6 transformed 50 modules and produced the production build |
-| `npm audit --omit=dev --audit-level=moderate` | 0 production dependency vulnerabilities |
+| `npm test` | Backend: 3 test files passed, 14 tests passed, 0 failed; frontend: 5 test files passed, 11 tests passed, 0 failed |
+| `npm run build` | Backend TypeScript build passed; frontend TypeScript build and Vite 6.4.6 production build passed, transforming 50 modules |
+
+Dependency audit recorded on 2026-12-11: `npm audit --omit=dev --audit-level=moderate` reported 0 production dependency vulnerabilities.
 
 The suites cover registration, role assignment, login, event CRUD and validation, unique codes, preserving confirmed bookings on event deletion, event filtering (including date-only end boundaries), booking totals, invalid ticket quantities, inventory preservation, cancellation ownership/timing/restocking, duplicate cancellation, concurrent last-seat requests, attendee forms, event ticket selection, filter reset/search, admin event creation/update/deletion, seat addition, and eligible cancellation controls.
 

@@ -1,5 +1,17 @@
-# Original AI conversation exports required
+# Prompt records and local-history transcripts
 
-The assessment requires each tool's complete, original conversation history in this directory (or a public share link). This fresh project was implemented only with GitHub Copilot SDK in VS Code; no other AI tool was used for its implementation.
+- [event-ticket-booking-prompts.txt](./event-ticket-booking-prompts.txt) contains available prompt text and notes on observed results.
+- [prompt-history-and-outputs.md](./prompt-history-and-outputs.md) indexes the assessment prompts and retained outputs.
 
-The current environment provides a bounded session-context view but no complete chat-export operation. That view is not a complete, unedited transcript, so it is intentionally not copied here or presented as one. Before submission, export or save the complete Copilot conversation from the host and add it here in its original format. Do not replace it with a summary or reconstructed transcript.
+The [original-copilot-exports/](./original-copilot-exports/) folder contains
+four Markdown **local-history transcript captures**, not native Copilot
+exports. Each file identifies its session and source, preserves the available
+user-facing prompts and responses, and marks known gaps. One assistant response
+is partial. Tool execution traces and some attachment payloads were not
+available in the captured records.
+
+See the [recovery report](./recovery-report.md) for session counts, source
+limitations, and remaining manual actions. No native export was found, so do
+not represent these captures or the curated prompt records as complete original
+exports. If the assessment requires native exports, add the genuine files
+unchanged after exporting them from VS Code Copilot Chat/Agents history.
