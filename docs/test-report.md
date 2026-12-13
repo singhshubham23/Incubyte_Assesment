@@ -2,13 +2,13 @@
 
 ## Automated tests
 
-Recorded on 2026-12-11 using the workspace's installed dependencies:
+Run on 2026-12-11 using the workspace's installed dependencies:
 
 | Command | Result |
 | --- | --- |
-| `npm run test --workspace backend` | 14 tests passed in 3 files |
-| `npm run test --workspace frontend` | 11 tests passed in 5 files |
-| `npm run build` | Backend TypeScript compile and frontend TypeScript/Vite production build passed |
+| `cd backend && npm test` | 3 test files passed; 14 tests passed, 0 failed |
+| `cd frontend && npm test` | 5 test files passed; 11 tests passed, 0 failed |
+| `cd frontend && npx vite build` | Passed; Vite 6.4.6 transformed 50 modules and produced the production build |
 | `npm audit --omit=dev --audit-level=moderate` | 0 production dependency vulnerabilities |
 
 The suites cover registration, role assignment, login, event CRUD and validation, unique codes, preserving confirmed bookings on event deletion, event filtering (including date-only end boundaries), booking totals, invalid ticket quantities, inventory preservation, cancellation ownership/timing/restocking, duplicate cancellation, concurrent last-seat requests, attendee forms, event ticket selection, filter reset/search, admin event creation/update/deletion, seat addition, and eligible cancellation controls.
@@ -19,15 +19,16 @@ Tests were added before implementation for most behavior slices and each such re
 
 ## Browser smoke check
 
-The local Vite application and API were run with an isolated SQLite database outside the repository. In the integrated browser, I:
+The local Vite application and API were run with an isolated SQLite database file outside the repository. In the integrated browser, I:
 
-1. Registered and signed in as an attendee.
-2. Loaded the three seeded upcoming events.
-3. Booked one ticket and observed the available seat count decrease from 180 to 179.
-4. Opened My bookings and verified the confirmed booking, captured total, and eligible cancel control.
-5. Signed in as the seeded administrator and opened the event-management screen.
+1. Registered an attendee and loaded all three seeded upcoming events.
+2. Booked one ticket and observed the available seat count decrease from 180 to 179.
+3. Opened My bookings, verified the booking and cancel action, cancelled it, and verified the cancel action disappeared.
+4. Signed in as the seeded administrator; created an event with no seats and confirmed its Book button was disabled; added seats, updated the event, and deleted it.
+5. Attempted to open the admin route as the attendee and observed the route redirect to the dashboard. Backend tests also confirm non-admin requests receive `403` for admin operations.
+6. Checked Dashboard and My bookings at 390px and 1440px viewport widths. At each size, document scroll width did not exceed the document client width.
 
-Five screenshots in `screenshots/` were captured from these live pages. These are manual smoke-check evidence, not automated end-to-end tests.
+Screenshots in `docs/screenshots/` were captured from the running app during this review. These are manual smoke-check evidence, not automated end-to-end tests.
 
 ## Remaining submission requirement
 

@@ -82,6 +82,7 @@ export function createBookingRouter(
     const user = res.locals.user;
     if (!user) return res.status(401).json({ error: "Authentication token is required." });
     const now = new Date().toISOString();
+    // Keep the seat decrement and booking record atomic.
     const result = database.transaction(() => {
       const event = database
         .prepare("SELECT * FROM events WHERE id = ?")
@@ -118,7 +119,7 @@ export function createBookingRouter(
     return res.status(201).json({ booking: bookingDto(result.booking) });
   });
 
-  router.get("/bookings/me", (req: Request, res: Response) => {
+  router.get("/bookings/me", (_req: Request, res: Response) => {
     const user = res.locals.user;
     if (!user) return res.status(401).json({ error: "Authentication token is required." });
     const rows = database
@@ -152,6 +153,7 @@ export function createBookingRouter(
     if (!bookingId) return res.status(400).json({ error: "Booking id must be a positive integer." });
     const user = res.locals.user;
     if (!user) return res.status(401).json({ error: "Authentication token is required." });
+    // Restore inventory only when the confirmed booking changes to cancelled.
     const result = database.transaction(() => {
       const booking = database
         .prepare("SELECT * FROM bookings WHERE id = ?")

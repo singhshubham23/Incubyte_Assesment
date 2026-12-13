@@ -76,24 +76,35 @@ Event creation accepts `eventCode`, `name`, `venue`, `category`, `startsAt` (ISO
 
 ## Tests and build
 
-Run all backend and frontend tests and produce both production builds:
+Run the backend and frontend tests and produce the frontend production build:
 
 ```powershell
+cd backend
 npm test
-npm run build
+cd ..\frontend
+npm test
+npx vite build
 ```
 
-The focused suites can be run separately with `npm run test --workspace backend` and `npm run test --workspace frontend`. See [the recorded test report](docs/test-report.md) for the actual results and browser smoke check.
+Verified on 2026-12-11:
+
+| Command | Result |
+| --- | --- |
+| `cd backend && npm test` | 3 test files passed; 14 tests passed, 0 failed |
+| `cd frontend && npm test` | 5 test files passed; 11 tests passed, 0 failed |
+| `cd frontend && npx vite build` | Passed; Vite transformed 50 modules and produced the build |
+
+See [the test and runtime report](docs/test-report.md) for the detailed browser checks and evidence.
 
 ## Screenshots
 
 These screenshots were captured from the running local app against its isolated SQLite database:
 
-![Sign-in screen](screenshots/sign-in.png)
-![Registration screen](screenshots/registration.png)
-![Event discovery and filters](screenshots/event-dashboard.png)
-![My bookings](screenshots/my-bookings.png)
-![Administrator event management](screenshots/admin-events.png)
+![Sign-in screen](docs/screenshots/sign-in.png)
+![Registration screen](docs/screenshots/registration.png)
+![Event discovery and filters](docs/screenshots/event-dashboard.png)
+![My bookings](docs/screenshots/my-bookings.png)
+![Administrator event management](docs/screenshots/admin-events.png)
 
 ## My AI Usage
 
